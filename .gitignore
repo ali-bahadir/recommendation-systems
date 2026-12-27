@@ -169,3 +169,8 @@ cython_debug/
 
 # PyPI configuration file
 .pypirc
+
+# Project
+.DS_Store
+.ruff_cache/
+data/ml-latest-small/

@@ -1,69 +1,48 @@
-
 # Recommendation Systems
 
-This repository contains projects focused on building and evaluating recommendation systems using different methodologies. The projects include:
+Two recommenders, each measured on held-out data against the simplest alternative: recommending whatever is most popular.
 
-1. **Association Rule-Based Recommender System**: Uses Association Rule Learning to recommend services based on user behavior patterns.
-2. **Hybrid Recommender System**: Combines user-based and item-based collaborative filtering methods to recommend movies to users.
+| Project | Method | Result on held-out data |
+|---|---|---|
+| [Movies](src/hybrid_movielens.py) | Hybrid user-based and item-based filtering | Hit rate@10 of **23.0%**, against 15.0% for popularity |
+| [Home services](src/association_rules_armut.py) | Association rules | Hit rate@3 of 31.0%, against **32.5%** for popularity |
 
+## 1. Hybrid movie recommender
 
-## Business Problems
+Uses MovieLens `ml-latest-small`: 100,836 ratings from 610 users. Each user's five latest ratings are held out. A hit means that at least one held-out movie the user rated 4 or higher appears in their top ten.
 
-### 1. Association Rule-Based Recommender System
-Armut, Turkey's largest online service platform, connects service providers with customers. The goal of this project is to recommend services to users based on their past service purchases using Association Rule Learning.
+| Method | Hit rate@10 | Recall@10 |
+|---|---:|---:|
+| Popularity | 15.0% | 6.0% |
+| User-based | 21.9% | 9.3% |
+| Item-based | 21.3% | 8.9% |
+| **Hybrid** | **23.0%** | **10.0%** |
 
-### 2. Hybrid Recommender System
-Using the MovieLens dataset, this project aims to recommend 10 movies to a user by combining user-based and item-based collaborative filtering methods.
+Based on 508 users. Ratings are centred on each user's mean, so that a generous rater is not mistaken for an enthusiastic one. The gap between the hybrid and the user-based method is small for this sample size.
 
----
+## 2. Service recommendations for Armut
 
-## Datasets
+Armut is a Turkish marketplace for home services. A basket is one user's services in one month, which gives 71,220 baskets over 50 services. Rules learned on data before June 2018 are tested on the services users took for the first time afterwards.
 
-### Association Rule-Based Recommender System
-The dataset includes services purchased by users on Armut, along with service categories and purchase dates.
+| Method | Hit rate@3 |
+|---|---:|
+| **Popularity** | **32.5%** |
+| Rules ranked by confidence | 31.0% |
+| Rules ranked by lift | 20.9% |
 
-- **UserId**: Unique customer ID
-- **ServiceId**: Anonymized service ID under different categories
-- **CategoryId**: Anonymized category ID (e.g., cleaning, repair)
-- **CreateDate**: Purchase date of the service
+Based on 4,116 users.
 
-### Hybrid Recommender System
-The dataset is sourced from MovieLens and contains information about movies, user ratings, and timestamps.
+**The rules do not beat popularity, and ranking by lift is clearly worse.** Lift favours rare services that go together, while most users next take a common one. The rules are better suited to a "goes well with this" suggestion than to a general next-service recommendation.
 
-- **movie.csv**: Contains movie titles and genres
-  - **movieId**: Unique movie ID
-  - **title**: Movie title
-  - **genres**: Genre of the movie
+## Run it
 
-- **rating.csv**: Contains user ratings
-  - **userId**: Unique user ID
-  - **movieId**: Unique movie ID
-  - **rating**: User rating for the movie
-  - **timestamp**: Rating date
+```bash
+pip install -r requirements.txt
+python src/association_rules_armut.py
+python src/hybrid_movielens.py --user 1   # downloads MovieLens on first run
+PYTHONPATH=src pytest tests
+```
 
----
+## Credits
 
-## Projects
-
-### 1. Association Rule-Based Recommender System
-**Steps**:
-- **Data Preparation**:
-  - Combine `ServiceId` and `CategoryId` to create a new service identifier.
-  - Create unique basket IDs for each user's monthly service purchases.
-- **Association Rule Learning**:
-  - Generate association rules for the prepared dataset.
-  - Recommend services to users based on the most recent service they purchased.
-
-### 2. Hybrid Recommender System
-**Steps**:
-- **Data Preparation**:
-  - Filter movies with fewer than 1,000 ratings.
-  - Create a user-movie rating matrix.
-- **User-Based Recommendation**:
-  - Calculate similarities between users.
-  - Recommend movies based on similar users' preferences.
-- **Item-Based Recommendation**:
-  - Identify the most similar movies to the ones rated highly by the user.
-- **Hybrid Approach**:
-  - Combine user-based and item-based recommendations for a comprehensive output.
-
+The business cases and the Armut dataset come from the Recommendation Systems course by [Miuul](https://miuul.com). Movie ratings are from [MovieLens](https://grouplens.org/datasets/movielens/) by GroupLens. The MIT licence covers the code, not the data.
